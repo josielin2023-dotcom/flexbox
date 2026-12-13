@@ -4,7 +4,6 @@ body {
     font-size: 1.2rem;
     font-family: "Noto Serif TC", Georgia, serif;
     color: #f5efe6;
-    /* 深色遮罩 + 背景圖，圖片填滿整個畫面 */
     background:
         linear-gradient(rgba(25, 18, 12, 0.6), rgba(25, 18, 12, 0.85)),
         url("../images/f1.jpg") center / cover no-repeat fixed;
@@ -16,26 +15,18 @@ body {
 }
 
 section {
-    /* 改用 Grid 網格排版 */
-    display: grid;
-    /* 核心：精準鎖定一排就是 3 欄，每欄平分剩餘空間 (1fr) */
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-
     width: 90vw;
     min-height: 100vh;
     margin: 40px auto;
     padding: 30px;
     box-sizing: border-box;
-    border: 2px solid rgba(212, 55, 152, 0.6);   /* 金色畫框 */
+    border: 2px solid rgba(212, 55, 152, 0.6);
     border-radius: 20px;
     background: rgba(25, 18, 12, 0.35);
-    backdrop-filter: blur(6px);                  /* 毛玻璃 */
+    backdrop-filter: blur(6px);
 }
 
-
 h1 {
-    flex: 0 0 100%;
     text-align: center;
     color: #d4377b;
     letter-spacing: 8px;
@@ -44,19 +35,49 @@ h1 {
     margin: 10px 0 20px;
 }
 
+/* ---------- 上傳按鈕 ---------- */
+.toolbar {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.upload-btn {
+    display: inline-block;
+    padding: 10px 28px;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    color: #f5efe6;
+    border: 1px solid #d43795;
+    border-radius: 999px;
+    background: rgba(212, 55, 149, 0.25);
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.upload-btn:hover {
+    background: rgba(212, 55, 149, 0.55);
+    transform: translateY(-2px);
+}
+
+/* ---------- 照片牆：自動換行的網格 ---------- */
+.gallery {
+    display: grid;
+    /* 每欄至少 260px，放得下就自動多排幾欄，放不下就換行 */
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+    align-items: stretch;   /* 同一排的卡片等高 */
+}
+
 a {
     text-decoration: none;
     color: white;
 }
 
 article {
-    /* 刪除原本的 flex 屬性，寬度會自動填滿網格 */
-    width: 100%;
-    
-    overflow: hidden;                            /* 圖片放大時不超出卡片 */
-    overflow-wrap: break-word;
-    padding: 20px;
+    position: relative;
     box-sizing: border-box;
+    overflow: hidden;
+    padding: 20px;
     line-height: 2rem;
     border: 1px solid rgba(212, 55, 133, 0.6);
     border-radius: 12px;
@@ -71,14 +92,21 @@ article:hover {
     box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
 }
 
-/* 新增：每一格的圖片 */
+/* 卡片內容：圖片在上、文字在下，讓整張卡片撐滿高度 */
+article > a,
+.card-body {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
 article img {
     display: block;
     width: 100%;
-    height: 220px;
+    aspect-ratio: 4 / 3;    /* 統一比例，不論原圖尺寸都整齊 */
     object-fit: cover;
     margin-bottom: 15px;
-    border-radius: 10px 10px 10px 10px;        /* 拱門形狀 */
+    border-radius: 10px;
     transition: transform 0.8s;
 }
 
@@ -86,25 +114,43 @@ article:hover img {
     transform: scale(1.08);
 }
 
-h2 {
-    font-size: clamp(1.5rem, 2vw, 3rem);
-    line-height: clamp(2rem, 3vw, 3rem);
-    padding: 0;
+article p {
     margin: 0;
-    color: #d43776;
+    flex: 1;                 /* 文字區把剩餘空間撐滿，卡片底部對齊 */
+    overflow-wrap: anywhere;
 }
 
-/* 平板尺寸（寬度 1200px 以下）：改成一排 2 張 */
-@media only screen and (max-width: 1200px) {
-    section {
-        grid-template-columns: repeat(2, 1fr);
-    }
+/* 刪除按鈕（只有上傳的卡片有） */
+.delete-btn {
+    position: absolute;
+    top: 28px;
+    right: 28px;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.55);
+    cursor: pointer;
+    opacity: 0;
+    transition: 0.3s;
 }
 
-/* 手機尺寸（寬度 768px 以下）：改成一排 1 張，垂直排列 */
+article:hover .delete-btn {
+    opacity: 1;
+}
+
+.delete-btn:hover {
+    background: #d4377b;
+}
+
+/* 手機沒有 hover，所以讓刪除鈕一直顯示 */
+@media (hover: none) {
+    .delete-btn { opacity: 1; }
+}
+
 @media only screen and (max-width: 768px) {
     section {
-        grid-template-columns: repeat(1, 1fr);
         padding: 15px;
     }
 }
